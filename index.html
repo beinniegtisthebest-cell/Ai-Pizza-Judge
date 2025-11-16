@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizza Quality Demo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .rate-button-glow {
+    transition: all 0.3s ease;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.5), 0 0 20px rgba(239, 68, 68, 0.2);
+  }
+  .rate-button-glow:hover {
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.7), 0 0 30px rgba(239, 68, 68, 0.4);
+  }
+</style>
+</head>
+<body class="bg-gray-900 min-h-screen flex items-center justify-center p-4">
+
+<div class="bg-gray-800 text-white rounded-3xl shadow-2xl p-6 sm:p-10 max-w-xl w-full">
+  <h1 class="text-3xl font-extrabold text-red-400 mb-2 border-b border-red-700 pb-2">
+    🍕 AI Pizza Judge Demo 🍕
+  </h1>
+  <p class="text-sm text-gray-400 mb-6">Upload an image and click "Rate Pizza!"</p>
+
+  <div class="mb-6">
+    <input type="file" id="imageUpload" accept="image/*" 
+      class="w-full text-sm text-gray-500
+      file:mr-4 file:py-2 file:px-4
+      file:rounded-full file:border-0
+      file:text-sm file:font-semibold
+      file:bg-red-500 file:text-white
+      hover:file:bg-red-600 transition duration-150">
+  </div>
+
+  <div class="flex justify-center mb-6">
+    <img id="imagePreview" src="https://placehold.co/300x200/333/fff?text=No+Image+Selected" 
+      class="max-h-64 max-w-full rounded-xl border-2 border-dashed border-gray-600 object-contain shadow-inner">
+  </div>
+
+  <button id="rateButton" class="w-full py-3 bg-red-600 text-white font-bold text-lg rounded-xl rate-button-glow disabled:opacity-50" disabled>
+    Rate Pizza!
+  </button>
+
+  <div id="resultContainer" class="mt-8"></div>
+</div>
+
+<script>
+const imageUpload = document.getElementById('imageUpload');
+const imagePreview = document.getElementById('imagePreview');
+const rateButton = document.getElementById('rateButton');
+const resultContainer = document.getElementById('resultContainer');
+
+let base64Image = null;
+
+// Preview image
+imageUpload.addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => { imagePreview.src = reader.result; };
+    reader.readAsDataURL(file);
+    rateButton.disabled = false;
+    base64Image = file;
+    resultContainer.innerHTML = '';
+  } else {
+    imagePreview.src = "https://placehold.co/300x200/333/fff?text=No+Image+Selected";
+    rateButton.disabled = true;
+    base64Image = null;
+  }
+});
+
+// Fake AI rating function
+function fakeRating() {
+  const scores = {
+    quality: Math.floor(Math.random() * 5 + 6),        // 6-10
+    crustCondition: Math.floor(Math.random() * 5 + 5), // 5-9
+    cheesiness: Math.floor(Math.random() * 5 + 6),     // 6-10
+    looks: Math.floor(Math.random() * 5 + 5)           // 5-9
+  };
+  const overall = Math.round((scores.quality + scores.crustCondition + scores.cheesiness + scores.looks)/4);
+
+  return { isPizza: true, overallRating: overall, ...scores };
+}
+
+// Render results
+function renderResults(data) {
+  resultContainer.innerHTML = `
+    <h2 class="text-4xl font-extrabold text-green-400 mb-4">Overall Score: ${data.overallRating}/10</h2>
+    <div class="space-y-4">
+      <div class="bg-gray-700 p-4 rounded-xl shadow-md">
+        <div class="flex justify-between"><span class="font-semibold text-red-300">Quality:</span><span class="text-white font-bold">${data.quality}/10</span></div>
+      </div>
+      <div class="bg-gray-700 p-4 rounded-xl shadow-md">
+        <div class="flex justify-between"><span class="font-semibold text-red-300">Crust Condition:</span><span class="text-white font-bold">${data.crustCondition}/10</span></div>
+      </div>
+      <div class="bg-gray-700 p-4 rounded-xl shadow-md">
+        <div class="flex justify-between"><span class="font-semibold text-red-300">Cheesiness:</span><span class="text-white font-bold">${data.cheesiness}/10</span></div>
+      </div>
+      <div class="bg-gray-700 p-4 rounded-xl shadow-md">
+        <div class="flex justify-between"><span class="font-semibold text-red-300">Looks:</span><span class="text-white font-bold">${data.looks}/10</span></div>
+      </div>
+    </div>
+  `;
+}
+
+// Handle button click
+rateButton.addEventListener('click', () => {
+  rateButton.disabled = true;
+  rateButton.textContent = "Consulting the Pizza Oracle...";
+  setTimeout(() => {
+    const result = fakeRating();
+    renderResults(result);
+    rateButton.disabled = false;
+    rateButton.textContent = "Rate Pizza!";
+  }, 1500);
+});
+</script>
+
+</body>
+</html>
